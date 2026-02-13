@@ -1,0 +1,235 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<html>
+<head>
+  <title>Gửi Bà Xã Yêuuu ❤️</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    html, body { height: 100%; padding: 0; margin: 0; background: #000; overflow: hidden; font-family: 'Arial', sans-serif; }
+    canvas { position: absolute; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+    
+    #login-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 100; transition: opacity 1s ease; }
+    #login-screen h2 { color: #ea80b0; margin-bottom: 20px; letter-spacing: 5px; font-weight: lighter; }
+    #password-input { padding: 12px; border: none; border-bottom: 2px solid #ea80b0; background: transparent; color: white; outline: none; text-align: center; font-size: 20px; width: 220px; margin-bottom: 20px; }
+    #login-btn { padding: 10px 30px; background: transparent; border: 1px solid #ea80b0; color: #ea80b0; border-radius: 5px; cursor: pointer; transition: 0.3s; font-weight: bold; }
+    #login-btn:hover { background: #ea80b0; color: white; box-shadow: 0 0 20px #ea80b0; }
+    .error-msg { color: #ff4d4d; font-size: 14px; margin-top: 10px; display: none; }
+
+    .center-text { position: absolute; bottom: 10%; width: 100%; color: #ea80b0; font-size: 22px; font-style: italic; text-align: center; z-index: 2; display: none; cursor: pointer; text-shadow: 0 0 10px rgba(234, 128, 176, 0.8); line-height: 1.5; }
+
+    #photo-box {
+      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0);
+      width: 90%; max-width: 400px; height: 75vh;
+      background: #000; border: 2px solid #ea80b0; border-radius: 15px;
+      z-index: 50; overflow: hidden; 
+      transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 0 50px rgba(234, 128, 176, 0.5);
+    }
+    #photo-box.active { transform: translate(-50%, -50%) scale(1); }
+    #photo-box img { width: 100%; height: 100%; object-fit: contain; cursor: pointer; transition: opacity 0.3s; }
+    #photo-box.bung-lua { width: 100vw !important; max-width: 100vw !important; height: 100vh !important; border-radius: 0 !important; border: none !important; }
+
+    #close-photo { position: absolute; top: 10px; right: 10px; color: #ea80b0; background: rgba(0,0,0,0.7); border: 1px solid #ea80b0; border-radius: 50%; width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 60; font-size: 20px; }
+    .photo-hint { position: absolute; bottom: 0; width: 100%; text-align: center; color: #ea80b0; padding: 15px 0; background: rgba(0,0,0,0.8); font-size: 13px; font-weight: bold; pointer-events: none; z-index: 70; }
+  </style>
+</head>
+
+<body>
+  <div id="login-screen">
+    <h2>MẬT MÃ</h2>
+    <input type="password" id="password-input" placeholder="Nhập mã ii xãa..." autofocus>
+    <button id="login-btn">XÁC NHẬN</button>
+    <p class="error-msg" id="error-msg">Sai mật mã rồi Bà Xã ơi! ❤️</p>
+  </div>
+
+  <div id="photo-box">
+    <div id="close-photo">×</div>
+    <img id="main-img" src="" alt="Album">
+    <div class="photo-hint">Chạm vào ảnh để xem tấm tiếp theo ❤️</div>
+  </div>
+
+  <canvas id="pinkboard"></canvas>
+  <div class="center-text" id="wish-text">Bi Yêu Nhỏ Nhiều Lắm Bà Xã Ơi ❤️<br><span style="font-size: 14px; opacity: 0.8;">(Ấn vào đây để xem kho báu của chúng mình)</span></div>
+
+  <script>
+    const CORRECT_PASSWORD = "2211";
+    
+    // Đã chuyển sang định dạng link i.ibb.co sạch nhất để tránh bị ImgBB chặn
+    const anhCuaBan = [
+      "https://i.ibb.co/jkB261rj/image.png", "https://i.ibb.co/kP2Dx7C/image.png", "https://i.ibb.co/39wcz33x/image.png", "https://i.ibb.co/DqDSg96/image.png", "https://i.ibb.co/XkXGCQQ5/image.png",
+      "https://i.ibb.co/tw318fK6/image.png", "https://i.ibb.co/HLXySmBt/image.png", "https://i.ibb.co/Hf15k91v/image.png", "https://i.ibb.co/4RKdrgyD/image.png", "https://i.ibb.co/PzCDSBMV/image.png",
+      "https://i.ibb.co/spvxGwrz/image.png", "https://i.ibb.co/Q321G4dF/image.png", "https://i.ibb.co/GQDDtH7j/image.png", "https://i.ibb.co/xKhTMVtt/image.png", "https://i.ibb.co/wh2VyYzL/image.png",
+      "https://i.ibb.co/XZfpjnHJ/image.png", "https://i.ibb.co/ds1txvcx/image.png", "https://i.ibb.co/GfxmLgq1/image.png", "https://i.ibb.co/Q7Ysg31Y/image.png", "https://i.ibb.co/7tpXsvCZ/image.png",
+      "https://i.ibb.co/5W8rZGPC/image.png", "https://i.ibb.co/fYscCDM3/image.png", "https://i.ibb.co/kg5R6nBj/image.png", "https://i.ibb.co/q3DVgPpN/image.png", "https://i.ibb.co/NqtQYzr/image.png",
+      "https://i.ibb.co/tTYWMFHh/image.png", "https://i.ibb.co/y2XwkvW/image.png", "https://i.ibb.co/cSP8Brpv/image.png", "https://i.ibb.co/nNxBHyrm/image.png", "https://i.ibb.co/LDhfG3jN/image.png",
+      "https://i.ibb.co/QFRqv2t6/image.png", "https://i.ibb.co/bM8tFJcQ/image.png", "https://i.ibb.co/HfTsSFtL/image.png", "https://i.ibb.co/RT0NnZrD/image.png", 
+      "https://i.ibb.co/MyRxhjp7/image.png"
+    ];
+
+    let currentPhotoIndex = 0;
+    const loginScreen = document.getElementById('login-screen');
+    const passInput = document.getElementById('password-input');
+    const wishText = document.getElementById('wish-text');
+    const photoBox = document.getElementById('photo-box');
+    const mainImg = document.getElementById('main-img');
+    const hint = document.querySelector('.photo-hint');
+
+    function checkPassword() {
+      if (passInput.value === CORRECT_PASSWORD) {
+        loginScreen.style.opacity = "0";
+        setTimeout(() => {
+          loginScreen.style.display = "none";
+          wishText.style.display = "block";
+          startAnimation(); 
+        }, 1000);
+      } else {
+        document.getElementById('error-msg').style.display = "block";
+        passInput.value = "";
+      }
+    }
+    document.getElementById('login-btn').onclick = checkPassword;
+    passInput.onkeypress = (e) => { if (e.key === 'Enter') checkPassword(); };
+
+    wishText.onclick = function() {
+      currentPhotoIndex = 0;
+      photoBox.classList.remove('bung-lua');
+      mainImg.src = anhCuaBan[0];
+      updateHint();
+      photoBox.classList.add('active');
+    };
+
+    function updateHint() {
+      hint.innerText = (currentPhotoIndex === anhCuaBan.length - 1) ? "Mãi yêu Bà Xã... ❤️" : `Ảnh số ${currentPhotoIndex + 1} / ${anhCuaBan.length} ❤️`;
+    }
+
+    mainImg.onclick = function() {
+      if (currentPhotoIndex === anhCuaBan.length - 2) {
+        currentPhotoIndex++;
+        mainImg.style.opacity = 0;
+        setTimeout(() => {
+          mainImg.src = anhCuaBan[currentPhotoIndex];
+          photoBox.classList.add('bung-lua');
+          mainImg.style.opacity = 1;
+          updateHint();
+        }, 150);
+      } 
+      else if (currentPhotoIndex === anhCuaBan.length - 1) {
+        currentPhotoIndex = 0;
+        photoBox.classList.remove('bung-lua');
+        mainImg.src = anhCuaBan[0];
+        updateHint();
+      }
+      else {
+        currentPhotoIndex++;
+        mainImg.style.opacity = 0.5;
+        setTimeout(() => {
+          mainImg.src = anhCuaBan[currentPhotoIndex];
+          mainImg.style.opacity = 1;
+          updateHint();
+        }, 150);
+      }
+    };
+
+    document.getElementById('close-photo').onclick = () => {
+      photoBox.classList.remove('active');
+      photoBox.classList.remove('bung-lua');
+    };
+
+    /* --- HIỆU ỨNG TRÁI TIM --- */
+    var settings = { particles: { length: 500, duration: 2, velocity: 100, effect: -0.75, size: 30 } };
+    var Point = (function() {
+      function Point(x, y) { this.x = x || 0; this.y = y || 0; }
+      Point.prototype.clone = function() { return new Point(this.x, this.y); };
+      Point.prototype.length = function(l) {
+        if (typeof l == 'undefined') return Math.sqrt(this.x*this.x + this.y*this.y);
+        this.normalize(); this.x *= l; this.y *= l; return this;
+      };
+      Point.prototype.normalize = function() { var l = this.length(); this.x /= l; this.y /= l; return this; };
+      return Point;
+    })();
+    var Particle = (function() {
+      function Particle() { this.position = new Point(); this.velocity = new Point(); this.acceleration = new Point(); this.age = 0; }
+      Particle.prototype.initialize = function(x, y, dx, dy) {
+        this.position.x = x; this.position.y = y; this.velocity.x = dx; this.velocity.y = dy;
+        this.acceleration.x = dx * settings.particles.effect; this.acceleration.y = dy * settings.particles.effect; this.age = 0;
+      };
+      Particle.prototype.update = function(dt) {
+        this.position.x += this.velocity.x * dt; this.position.y += this.velocity.y * dt;
+        this.velocity.x += this.acceleration.x * dt; this.velocity.y += this.acceleration.y * dt; this.age += dt;
+      };
+      Particle.prototype.draw = function(ctx, img) {
+        function ease(t) { return (--t) * t * t + 1; }
+        var size = img.width * ease(this.age / settings.particles.duration);
+        ctx.globalAlpha = 1 - this.age / settings.particles.duration;
+        ctx.drawImage(img, this.position.x - size / 2, this.position.y - size / 2, size, size);
+      };
+      return Particle;
+    })();
+    var ParticlePool = (function() {
+      var particles, firstActive = 0, firstFree = 0, duration = settings.particles.duration;
+      function ParticlePool(length) {
+        particles = new Array(length);
+        for (var i = 0; i < particles.length; i++) particles[i] = new Particle();
+      }
+      ParticlePool.prototype.add = function(x, y, dx, dy) {
+        particles[firstFree].initialize(x, y, dx, dy);
+        firstFree++; if (firstFree == particles.length) firstFree = 0;
+        if (firstActive == firstFree) firstActive++; if (firstActive == particles.length) firstActive = 0;
+      };
+      ParticlePool.prototype.update = function(dt) {
+        if (firstActive < firstFree) { for (var i = firstActive; i < firstFree; i++) particles[i].update(dt); }
+        if (firstFree < firstActive) {
+          for (var i = firstActive; i < particles.length; i++) particles[i].update(dt);
+          for (var i = 0; i < firstFree; i++) particles[i].update(dt);
+        }
+        while (particles[firstActive].age >= duration && firstActive != firstFree) {
+          firstActive++; if (firstActive == particles.length) firstActive = 0;
+        }
+      };
+      ParticlePool.prototype.draw = function(ctx, img) {
+        if (firstActive < firstFree) { for (var i = firstActive; i < firstFree; i++) particles[i].draw(ctx, img); }
+        if (firstFree < firstActive) {
+          for (var i = firstActive; i < particles.length; i++) particles[i].draw(ctx, img);
+          for (var i = 0; i < firstFree; i++) particles[i].draw(ctx, img);
+        }
+      };
+      return ParticlePool;
+    })();
+
+    function startAnimation() {
+      var canvas = document.getElementById('pinkboard'), ctx = canvas.getContext('2d'),
+          particles = new ParticlePool(settings.particles.length),
+          particleRate = settings.particles.length / settings.particles.duration, time;
+      function pointOnHeart(t) {
+        return new Point(160 * Math.pow(Math.sin(t), 3), 130 * Math.cos(t) - 50 * Math.cos(2 * t) - 20 * Math.cos(3 * t) - 10 * Math.cos(4 * t) + 25);
+      }
+      var img = (function() {
+        var c = document.createElement('canvas'), cx = c.getContext('2d');
+        c.width = settings.particles.size; c.height = settings.particles.size;
+        function to(t) {
+          var p = pointOnHeart(t); p.x = settings.particles.size / 2 + p.x * settings.particles.size / 350;
+          p.y = settings.particles.size / 2 - p.y * settings.particles.size / 350; return p;
+        }
+        cx.beginPath(); var t = -Math.PI; var p = to(t); cx.moveTo(p.x, p.y);
+        while (t < Math.PI) { t += 0.01; p = to(t); cx.lineTo(p.x, p.y); }
+        cx.closePath(); cx.fillStyle = '#ea80b0'; cx.fill();
+        var i = new Image(); i.src = c.toDataURL(); return i;
+      })();
+      function render() {
+        requestAnimationFrame(render);
+        var newTime = new Date().getTime() / 1000, dt = newTime - (time || newTime); time = newTime;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        var amount = particleRate * dt;
+        for (var i = 0; i < amount; i++) {
+          var pos = pointOnHeart(Math.PI - 2 * Math.PI * Math.random());
+          var dir = pos.clone().length(settings.particles.velocity);
+          particles.add(canvas.width / 2 + pos.x, canvas.height / 2 - pos.y, dir.x, -dir.y);
+        }
+        particles.update(dt); particles.draw(ctx, img);
+      }
+      window.onresize = function() { canvas.width = canvas.clientWidth; canvas.height = canvas.clientHeight; };
+      window.onresize(); render();
+    }
+  </script>
+</body>
+</html>
